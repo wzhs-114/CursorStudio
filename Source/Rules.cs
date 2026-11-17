@@ -9,7 +9,8 @@ namespace CursorStudio {
 public sealed class RuleEngine {
  readonly Settings settings;string last="desktop";uint cachedPid;bool cachedEnabled;Rule cachedHit;public Rule Current;public string Error="";
  public RuleEngine(Settings s){settings=s;}
- public void Tick(bool force){uint pid;Native.GetWindowThreadProcessId(Native.GetForegroundWindow(),out pid);if(force||pid!=cachedPid||cachedEnabled!=settings.RulesEnabled){cachedPid=pid;cachedEnabled=settings.RulesEnabled;cachedHit=settings.RulesEnabled&&pid!=0?Native.Match(settings.Rules,pid):null;}ApplyHit(cachedHit,force);}
+ public Rule FindHit(bool force){uint pid;Native.GetWindowThreadProcessId(Native.GetForegroundWindow(),out pid);if(force||pid!=cachedPid||cachedEnabled!=settings.RulesEnabled){cachedPid=pid;cachedEnabled=settings.RulesEnabled;cachedHit=settings.RulesEnabled&&pid!=0?Native.Match(settings.Rules,pid):null;}return cachedHit;}
+ public void Tick(bool force){ApplyHit(FindHit(force),force);}
  public void ApplyHit(Rule hit,bool force){string next=hit==null?"desktop":hit.Id+":"+hit.Pixels;Current=hit;if(next==last&&!force)return;try{if(hit!=null){var theme=settings.Themes.FirstOrDefault(t=>t.Id==settings.ActiveId);if(theme!=null){var paths=Native.CurrentPaths();if(Native.Paths(theme).Any(p=>!String.Equals(paths[p.Key],p.Value,StringComparison.OrdinalIgnoreCase)))Native.Apply(theme);}}Native.SetSize(hit==null?Native.DesktopSize():hit.Pixels);last=next;Error="";}catch(Exception e){Store.Log(e);Error=e.Message;settings.RulesEnabled=false;Current=null;Restore();}}
  public void Restore(){Native.SetSize(Native.DesktopSize());last="desktop";Current=null;}
 }

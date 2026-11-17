@@ -6,6 +6,8 @@
 !/Tests/Test.ps1
 !/Tests/SplitProcessQA.cs
 !/Tests/SplitProcess.ps1
+!/Tests/CursorGuardQA.cs
+!/Tests/CursorGuard.ps1
 /Source/*.exe
 /Source/*.pdb
 *.user

@@ -12,7 +12,7 @@ Cursor Studio **1.1.0** is a free, MIT-licensed **Windows 11 cursor manager** fo
 
 - **Automatic foreground sizing:** match an EXE by full path or process name. Full-path matches take priority. Rules resize the current theme; they do not assign a separate theme to each application.
 - **Multiple themes with remembered sizes:** import folders or ZIP archives, switch themes quickly, and adjust sizes in 15 steps from 32 to 256 pixels.
-- **Separate background and manager processes:** only the tray and foreground application rules remain running after closing to tray or minimizing. Reopening starts a fresh manager from saved themes, rules, language and preview preferences. The background process never constructs the manager, preview or thumbnail controls. Memory use still varies with Windows and runtime activity.
+- **Separate background and manager processes:** the tray, theme protection and foreground application rules remain running after closing to tray or minimizing. Reopening starts a fresh manager from saved themes, rules, language and preview preferences. The background process never constructs the manager, preview or thumbnail controls. Memory use still varies with Windows and runtime activity.
 - **Native and transparent:** built with C#, WinForms and Windows APIs, without WebView2, third-party runtime libraries, DLL injection or a cursor overlay.
 - **Free and recoverable:** MIT source code, local settings, an original-cursor backup and a restore entry point are included.
 
@@ -28,6 +28,8 @@ Select the actual game EXE in the application rules page, rather than its launch
 
 In the application rules page, choose whether closing the window sends it to the tray or exits fully. The default is to keep running in the tray, independently of whether rules are enabled. Double-click the tray icon to start the manager again. Direct exit stops both processes and restores the desktop size; sign-in startup remains a separate preference. The same executable serves both roles, so seeing two processes while the manager is open is expected.
 
+While the tray is running, Cursor Studio keeps the selected system cursor theme and its desktop size. For a lasting change, use the manager's theme picker or size slider. Pausing application rules only pauses per-app resizing. To let Windows control the theme again, fully exit or restore the pre-Cursor Studio cursors.
+
 ### Data and recovery
 
 Data stays locally in `%USERPROFILE%\.CursorStudio`: `Library` stores imported themes, `settings.json` stores preferences and rules, `Backup` preserves the original cursor scheme, and `Bin` stores the stable startup executable. The application does not upload cursor files, settings or usage records.
@@ -40,9 +42,11 @@ On Windows, run `./Source/Build.ps1`, then `./Tools/Package.ps1`. The build uses
 
 Run `./Tests/SplitProcess.ps1` to verify real process reopening, crash isolation, foreground rules, settings synchronization and idle resource use. It temporarily changes cursor size and restores the previous state afterward.
 
+Quit Cursor Studio before running `./Tests/CursorGuard.ps1` on the Windows desktop. It temporarily applies test cursors to check recovery from both a runtime-only replacement and a saved-scheme change, then restores the original settings.
+
 ### Scope and licensing
 
-Cursor Studio controls Windows system cursors. Games that draw their own pointers, crosshairs or actively replace system settings may not be supported. Adjusting size directly in Windows Settings may still overwrite a custom theme; use this application's slider or reapply action. Mixed-DPI displays and individual games may need further testing. No universal game compatibility or comparative memory-performance claim is made.
+Cursor Studio controls Windows system cursors. Games that draw their own pointers or crosshairs are outside its scope. Windows retains the built-in live Person Select cursor on some systems even when a custom file is saved for that role. Mixed-DPI displays and individual games may need further testing.
 
 Source code, the original geometric app icon and generated test assets are covered by the [MIT License](LICENSE). Imported third-party themes retain their own licenses.
 
@@ -94,9 +98,11 @@ Windows 11 鼠标指针主题与应用大小管理器。管理多套 CUR/ANI 指
 
 在“应用规则”页可选择关闭窗口后收进托盘或直接退出，默认收进托盘，独立于应用规则开关。双击托盘图标重新打开；直接退出会停止应用规则并恢复桌面大小。登录启动是独立设置。
 
+托盘运行时，Cursor Studio 会保持选中的系统指针主题及桌面大小。请在管理器里切换主题或用滑条调整大小。暂停应用规则只暂停按应用缩放；要由 Windows 接管，可完全退出，或使用“恢复管理器使用前”。
+
 ### 后台内存与界面恢复
 
-管理界面与后台在独立进程运行。关闭到托盘或最小化会结束界面进程，后台仅保留托盘和前台应用规则，不构建管理窗口、预览和缩略图。再次打开会从保存的主题、规则、语言及预览偏好重建完整界面；打开时出现两个进程是正常现象。选择直接退出则结束两者并恢复桌面大小。
+管理界面与后台在独立进程运行。关闭到托盘或最小化会结束界面进程，后台只保留托盘、主题保护和前台应用规则，不构建管理窗口、预览和缩略图。再次打开会从保存的主题、规则、语言及预览偏好重建完整界面；打开时出现两个进程是正常现象。选择直接退出则结束两者并恢复桌面大小。
 
 后台占用随主题、打开历史、Windows 内存回收和测量指标变化。某次任务管理器中的低工作集读数不等于固定的总内存需求；本项目不通过定时清空工作集来修饰读数。
 
@@ -134,13 +140,15 @@ Windows 11 鼠标指针主题与应用大小管理器。管理多套 CUR/ANI 指
 
 可运行 `.\Tests\SplitProcess.ps1` 验证真实双进程开关、规则切换、异常隔离和资源占用；测试会临时改变指针大小并在结束后恢复。
 
+完全退出 Cursor Studio 后，可在 Windows 桌面运行 `.\Tests\CursorGuard.ps1`。它会临时切换到测试指针，分别验证实际图案被替换和已保存方案被修改时能否恢复，再还原原设置。
+
 测试素材由程序绘制简单几何图形，不依赖任何人物主题。集成检查覆盖真实系统指针与动画、多个大小、规则匹配、备份恢复及隐藏／最小化后的界面生命周期。
 
 ### 已知范围
 
 - 仅控制 Windows 系统指针。游戏自行绘制的光标、准星或主动覆盖系统设置的行为不保证能控制。
 - 不向游戏注入 DLL，不修改游戏文件，没有独立光标叠加渲染层；这也限制了可覆盖的游戏类型，不构成所有游戏的兼容性承诺。
-- Windows 设置页直接调大小仍可能覆盖自定义主题，建议使用本程序的滑条或“重新应用”。
+- 部分 Windows 环境会继续显示内置的“个人选择”指针，即使此角色已保存自定义文件。
 - 界面默认英文，可在右上角“Interface language / 界面语言”切换简体中文并自动保存；不同显示器混合 DPI、不同 Windows 更新和特殊游戏环境需要更多反馈。
 
 ### 许可证与素材

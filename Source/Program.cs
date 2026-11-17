@@ -25,7 +25,7 @@ static class Program {
  if(args.Contains("--migrate-endfield")){Migration.Run(s);return 0;}
  if(args.Contains("--refresh-startup")){Store.Startup(s.AutoStart);return 0;}
  if(args.Contains("--restore")){Backup.Original();s.ActiveId="";s.RulesEnabled=false;Store.Save(s);return 0;}
- bool startup=args.Contains("--startup");if(startup){var t=s.Themes.FirstOrDefault(x=>x.Id==s.ActiveId);if(t!=null){var current=Native.CurrentPaths();if(Native.Paths(t).Any(p=>!String.Equals(p.Value,current[p.Key],StringComparison.OrdinalIgnoreCase)))Native.Apply(t);}}
+ bool startup=args.Contains("--startup");
  if(args.Contains("--capture")){using(var form=new MainForm(s,false)){form.Show();Application.DoEvents();form.CaptureView(args[1]);form.ExitNow();}}else using(var host=new BackgroundHost(s,!startup&&!args.Contains("--background")))Application.Run(host);return 0;
  }finally{mutex.ReleaseMutex();}}}catch(Exception e){Store.Log(e);if(args.Length==0||args.Contains("--restore"))MessageBox.Show(e.Message,"Cursor Studio",MessageBoxButtons.OK,MessageBoxIcon.Error);return 1;}}
 }
