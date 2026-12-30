@@ -1,4 +1,4 @@
-param([string]$Work = (Join-Path ([IO.Path]::GetTempPath()) ('CursorStudio-Guard-' + [Guid]::NewGuid().ToString('N'))))
+param([string]$Work = (Join-Path ([IO.Path]::GetTempPath()) ('CursorStudio-Guard-' + [Guid]::NewGuid().ToString('N'))), [switch]$CoreOnly)
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
 if (Get-Process CursorStudio -ErrorAction SilentlyContinue) { throw 'Quit Cursor Studio before running this system-cursor test.' }
@@ -11,6 +11,8 @@ $runner = Join-Path $Work 'CursorGuardQA.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Cursor Guard QA build failed' }
 $candidate = Join-Path $project 'dist\CursorStudio\CursorStudio.exe'
 $report = Join-Path $Work 'result.json'
-$process = Start-Process -FilePath $runner -ArgumentList ('"' + $candidate + '" "' + $Work + '"') -WindowStyle Hidden -Wait -PassThru
+$arguments = '"' + $candidate + '" "' + $Work + '"'
+if ($CoreOnly) { $arguments += ' --core-only' }
+$process = Start-Process -FilePath $runner -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
 if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report }
 if ($process.ExitCode -ne 0) { throw "Cursor Guard QA failed: $report" }

@@ -14,6 +14,10 @@ public sealed class BackgroundHost:ApplicationContext {
  readonly RegisteredWaitHandle reloadWait,statusWait;Settings settings;RuleEngine engine;Process editor;bool exiting;
  readonly CursorGuard guard=new CursorGuard();readonly System.Windows.Forms.Timer guardTimer=new System.Windows.Forms.Timer{Interval=5000};
  DateTime settingsStamp;long retryAfter;string guardError="";
+ int targetPixels;bool pendingCheck,verifyReload;
+ void ResetGuard(){
+  retryAfter=0;pendingCheck=verifyReload=false;guardTimer.Interval=5000;
+ }
  [DllImport("user32.dll")]static extern IntPtr CreatePopupMenu();
  [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern bool AppendMenuW(IntPtr menu,uint flags,UIntPtr id,string text);
  [DllImport("user32.dll")]static extern uint TrackPopupMenuEx(IntPtr menu,uint flags,int x,int y,IntPtr owner,IntPtr parameters);
@@ -30,14 +34,28 @@ public sealed class BackgroundHost:ApplicationContext {
   if(exiting)return;
   try{Store.WithSettingsLock(delegate{
    var stamp=File.GetLastWriteTimeUtc(Store.Config);
-   if(stamp!=settingsStamp){settings=Store.Load();settingsStamp=stamp;L.Set(settings.Language);engine=new RuleEngine(settings);force=true;retryAfter=0;}
+   if(stamp!=settingsStamp){settings=Store.Load();settingsStamp=stamp;L.Set(settings.Language);engine=new RuleEngine(settings);force=true;ResetGuard();guardError="";}
    var theme=settings.Themes.FirstOrDefault(t=>t.Id==settings.ActiveId);
    guardTimer.Enabled=theme!=null;
    if(theme!=null){
     engine.Current=engine.FindHit(force);
+    int pixels=engine.Current==null?theme.Pixels:engine.Current.Pixels;
+    // A new foreground size takes priority over a previous image check's backoff.
+    if(pixels!=targetPixels){targetPixels=pixels;ResetGuard();}
     if(Stopwatch.GetTimestamp()<retryAfter)return;
-    try{guard.Reconcile(theme,engine.Current==null?theme.Pixels:engine.Current.Pixels);guardError="";}
-    catch(Exception e){if(guardError!=e.Message)Store.Log(e);guardError=e.Message;retryAfter=Stopwatch.GetTimestamp()+30*Stopwatch.Frequency;}
+    try{guard.Reconcile(theme,pixels,verifyReload);ResetGuard();guardError="";}
+    catch(Exception e){
+     if(!pendingCheck&&(e is CursorReadException||e is CursorReloadException)){
+      // Let Windows finish updating, without sleeping under the settings lock.
+      pendingCheck=true;verifyReload=e is CursorReloadException;
+      retryAfter=Stopwatch.GetTimestamp()+Stopwatch.Frequency/5;
+      guardTimer.Interval=250;
+      return;
+     }
+     ResetGuard();
+     if(guardError!=e.Message)Store.Log(e);
+     guardError=e.Message;retryAfter=Stopwatch.GetTimestamp()+30*Stopwatch.Frequency;
+    }
    }else{
     guardError="";
     bool enabled=settings.RulesEnabled;

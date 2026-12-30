@@ -1,18 +1,19 @@
 # Cursor Studio
 
-[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Public version: 1.1.0** · [English](#english) · [简体中文](#chinese)
+**Public version: 1.2.0** · [English](#english) · [简体中文](#chinese)
 
 <img src="Source/AppIcon.svg" width="72" alt="Cursor Studio pointer icon" />
 
 ## English
 
-Cursor Studio is a free, source-available **Windows 11 cursor manager** for custom mouse pointers, CUR/ANI cursor themes and per-application cursor scaling. Import complete CUR/ANI themes, save a desktop size for each theme, and automatically apply a different size while a matching game or application is in the foreground. Switching away restores the theme's desktop size.
+Cursor Studio is a free, open-source **Windows 11 cursor manager** for custom mouse pointers, CUR/ANI cursor themes and per-application cursor scaling. Import complete CUR/ANI themes, save a desktop size for each theme, and automatically apply a different size while a matching game or application is in the foreground. Switching away restores the theme's desktop size.
 
 ### Highlights
 
 - **Automatic foreground sizing:** match an EXE by full path or process name. Full-path matches take priority. Rules resize the current theme; they do not assign a separate theme to each application.
+- **Automatic theme recovery:** the tray checks saved settings and live system cursors. It confirms a changed graphic before reloading. A failed read alone never triggers a reload. Applications that draw their own pointers are unaffected.
 - **Multiple themes with remembered sizes:** import folders or ZIP archives, switch themes quickly, and adjust sizes in 15 steps from 32 to 256 pixels.
 - **Separate background and manager processes:** the tray, theme protection and foreground application rules remain running after closing to tray or minimizing. Reopening starts a fresh manager from saved themes, rules, language and preview preferences. The background process never constructs the manager, preview or thumbnail controls. Memory use still varies with Windows and runtime activity.
 - **Native and transparent:** built with C#, WinForms and Windows APIs, without WebView2, third-party runtime libraries, DLL injection or a cursor overlay.
@@ -50,9 +51,9 @@ Quit Cursor Studio before running `./Tests/CursorGuard.ps1` on the Windows deskt
 
 Cursor Studio controls Windows system cursors. Games that draw their own pointers or crosshairs are outside its scope. Windows retains the built-in live Person Select cursor on some systems even when a custom file is saved for that role. Mixed-DPI displays and individual games may need further testing.
 
-The source code, documentation, original app icon and generated test assets in this revision are distributed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Section 2 excludes Anthropic and related parties from the grant and applies to redistributions and derivatives. Imported third-party themes retain their own licenses.
+The source code, documentation, original app icon and generated test assets in this revision are distributed under the [MIT License](LICENSE). Imported third-party themes retain their own licenses.
 
-Earlier copies distributed under MIT, including [v1.1.0](https://github.com/wzhs-114/CursorStudio/blob/v1.1.0/LICENSE), keep their original terms.
+Earlier versions retain their accompanying licenses.
 
 ### Contributions and acknowledgements
 
@@ -70,6 +71,7 @@ Windows 11 鼠标指针主题与应用大小管理器。管理多套 CUR/ANI 指
 
 ### 为什么选择 Cursor Studio
 
+- **自动恢复主题**　托盘会检查已保存的方案和实际加载的系统指针。图案连续两次不符才触发图案重载，读取失败时先重试。应用自己绘制的指针不受影响。
 - **进入应用自动缩放，切出自动恢复**：按前台 EXE 匹配规则，游戏大小和桌面大小分别设置。
 - **多主题，各记各的大小**：整套导入 CUR/ANI，快速切换，无需每次重新调整。
 - **为轻量后台设计**：收起后释放界面和预览资源，正常使用前台窗口事件检测；没有常驻网页界面或游戏注入。
@@ -157,7 +159,7 @@ Windows 11 鼠标指针主题与应用大小管理器。管理多套 CUR/ANI 指
 
 ### 许可证与素材
 
-本次修订的源码、文档、自绘图标及测试素材采用 [MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE)。第 2 条将 Anthropic 等指定对象排除在授权范围外，分发和衍生作品也须保留该条款。此前按 MIT 分发的版本（包括 [v1.1.0](https://github.com/wzhs-114/CursorStudio/blob/v1.1.0/LICENSE)）沿用原许可。
+本次修订的源码、文档、自绘图标及测试素材采用 [MIT 许可证](LICENSE)。历史版本沿用各自随附的许可。
 
 用户导入的第三方 CUR/ANI 主题仍适用其原作者的授权，本项目不替这些素材授予再分发许可。
 
